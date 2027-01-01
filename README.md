@@ -111,3 +111,7 @@ The dashboard service runs the built app, so after code changes run `./install.s
 
 Built with [Next.js](https://nextjs.org), [three.js](https://threejs.org), [three-vrm](https://github.com/pixiv/three-vrm),
 [Electron](https://www.electronjs.org), [Playwright MCP](https://github.com/microsoft/playwright-mcp) and the Claude Agent SDK.
+
+## Licence
+
+[MIT](LICENSE). Character models and animation clips you add yourself keep their own licences.
