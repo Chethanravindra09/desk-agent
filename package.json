@@ -1,0 +1,31 @@
+{
+  "name": "daily-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "test": "node --test lib/*.test.ts",
+    "toy": "electron --ozone-platform=x11 toy/main.js",
+    "pip-login": "google-chrome --user-data-dir=$HOME/.config/pip-browser https://teams.microsoft.com/ https://outlook.office.com/mail/"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.358",
+    "@pixiv/three-vrm": "^3.7.0",
+    "@pixiv/three-vrm-animation": "^3.7.0",
+    "@playwright/mcp": "^0.0.88",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "electron": "^45.8.3",
+    "typescript": "^5"
+  }
+}
