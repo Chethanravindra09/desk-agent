@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { judge, safePath } from './policy.ts'
+import { judge, offSite, safePath } from './policy.ts'
 
 test('safePath allows files inside the roots and nothing else', () => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'pip-'))
@@ -49,4 +49,13 @@ test('judge: reading is free, the browser needs approval, the rest is refused', 
   assert.equal(judge(b + 'file_upload', { paths: [ok.file] }, ok), true)
   assert.notEqual(judge(b + 'file_upload', { paths: ['/home/u/Projects/secret.zip'] }, ok), true)
   assert.notEqual(judge(b + 'file_upload', { paths: [ok.file] }, { action: 'read my inbox' }), true)
+})
+
+test('offSite: a browser result on a page outside the allowed hosts withdraws the approval', () => {
+  const reply = (url: string) => [{ type: 'text', text: `### Page\n- Page URL: ${url}\n- Page Title: x` }]
+  assert.equal(offSite(reply('https://outlook.office.com/mail/')), false)
+  assert.equal(offSite(reply('about:blank')), false)
+  assert.equal(offSite('no page line'), false)
+  assert.equal(offSite(reply('https://evil.example/login')), true)
+  assert.equal(offSite(reply('https://office.com.evil.example/')), true)
 })

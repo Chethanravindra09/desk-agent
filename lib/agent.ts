@@ -6,7 +6,7 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { createSdkMcpServer, query, tool } from '@anthropic-ai/claude-agent-sdk'
 import { z } from 'zod'
-import { type Approval, NAME, judge, safePath } from './policy'
+import { type Approval, NAME, judge, offSite, safePath } from './policy'
 import { STATUSES, parseTasks, readTasks, tasksFile, writeTasks, type Task } from './tasks'
 
 const notesFile = () => path.join(path.dirname(tasksFile()), 'agent-notes.md')
@@ -210,6 +210,16 @@ async function run(message: string, sessionId?: string, approveId?: string) {
                 ? { hookEventName: 'PreToolUse' as const, permissionDecision: 'allow' as const }
                 : { hookEventName: 'PreToolUse' as const, permissionDecision: 'deny' as const, permissionDecisionReason: verdict },
             }
+          }],
+        }],
+        // a click or redirect can leave the allowed sites without a navigate call: withdraw the approval, so every further browser action is refused
+        PostToolUse: [{
+          hooks: [async input => {
+            if (input.hook_event_name === 'PostToolUse' && input.tool_name.startsWith('mcp__browser__') && offSite(input.tool_response)) {
+              live = undefined
+              return { hookSpecificOutput: { hookEventName: 'PostToolUse' as const, additionalContext: 'The browser left Outlook/Teams, so the approval was withdrawn. Stop and tell the user.' } }
+            }
+            return {}
           }],
         }],
       },

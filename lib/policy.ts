@@ -56,6 +56,11 @@ const msUrl = (u: unknown) => {
   }
 }
 
+/** True when a browser tool result shows a page outside the allowed hosts (a link or redirect led away). The approval is then withdrawn. */
+// shortcut: reads the current tab's "Page URL" line from the browser server's reply; a page opened in a background tab is only caught when it becomes current.
+export const offSite = (response: unknown) =>
+  [...JSON.stringify(response ?? '').matchAll(/Page URL:\s*([^\s"\\]+)/g)].some(m => m[1] !== 'about:blank' && !msUrl(m[1]))
+
 /** true = allowed; otherwise the reason it is refused (shown to the model). Unknown tools are refused. */
 export function judge(tool: string, input: unknown, approved?: Approval): true | string {
   const args = (input ?? {}) as Record<string, unknown>
